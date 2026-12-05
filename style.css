@@ -647,3 +647,99 @@ main.leaving,main.entering{opacity:0}
 .quick .qh{font-family:var(--f-label);font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem}
 .quick a{font-family:var(--f-display);font-size:1.05rem;text-decoration:none;color:var(--ink);padding:.28rem 0;transition:color .25s}
 .quick a:hover,.quick a:focus-visible{color:var(--gold);font-style:italic}
+
+/* ═════════ DRESS CODE REVEAL ═════════ */
+.guide.one{grid-template-columns:minmax(0,640px);justify-content:center}
+.dc{perspective:1400px;margin-top:.4rem}
+.dc-card{position:relative;display:grid;width:100%;min-height:300px;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.dc-card[aria-expanded="true"]{transform:rotateY(180deg)}
+.dc-face{grid-area:1/1;display:grid;gap:.7rem;justify-items:center;align-content:center;padding:2.2rem 1.6rem;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:1px solid var(--gold);box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line),0 18px 40px -26px var(--shadow)}
+.dc-front{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--gold-hi) 20%,var(--card)),var(--card) 70%)}
+.dc-back{transform:rotateY(180deg);background:linear-gradient(150deg,var(--velvet-2),var(--velvet));color:var(--on-velvet);border-color:var(--gold-hi);box-shadow:inset 0 0 0 6px var(--velvet),inset 0 0 0 7px rgba(227,188,98,.45),0 18px 40px -26px var(--shadow)}
+.dc-ic{width:62px;height:62px;color:var(--gold);animation:dcWiggle 2.6s ease-in-out infinite}
+@keyframes dcWiggle{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-8deg)}84%{transform:rotate(7deg)}92%{transform:rotate(-4deg)}}
+.dc-kicker{font-family:var(--f-label);font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.dc-back .dc-kicker{color:var(--gold-hi)}
+.dc-title{font-family:var(--f-display);font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.15;color:var(--ink)}
+.dc-back .dc-title{font-style:italic;color:var(--gold-hi);font-size:clamp(2rem,8vw,2.8rem)}
+.dc-msg{max-width:42ch;font-size:1.12rem;line-height:1.6;color:var(--on-velvet)}
+.dc-msg b{color:var(--gold-hi);font-weight:500}
+.dc-must{font-family:var(--f-script);font-size:clamp(1.8rem,6vw,2.3rem);line-height:1.2;color:var(--gold-hi)}
+.dc-tap{display:inline-flex;align-items:center;gap:.55rem;margin-top:.3rem;font-family:var(--f-label);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--velvet);background:linear-gradient(100deg,#C99A3E,#F2D27E 45%,#C99A3E);padding:.75rem 1.3rem;border-radius:999px;box-shadow:0 8px 20px -10px rgba(201,154,62,.7)}
+.dc-tap i{width:9px;height:9px;border-radius:50%;background:var(--velvet);animation:dcPing 1.6s ease-out infinite}
+@keyframes dcPing{0%{box-shadow:0 0 0 0 rgba(42,13,18,.45)}100%{box-shadow:0 0 0 10px rgba(42,13,18,0)}}
+.dc-tap.small{background:none;box-shadow:none;color:var(--on-velvet-muted);padding:.2rem;font-size:.6rem}
+.dc-card:focus-visible{outline:none}
+.dc-card:focus-visible .dc-face{outline:2px solid var(--gold-hi);outline-offset:4px}
+
+/* ═════════ GUEST HELP: welcome guide, scroll cue, next page ═════════ */
+.gd-wrap{position:fixed;inset:0;z-index:130;display:grid;align-items:end;justify-items:center;background:rgba(20,6,9,.55);
+  padding:16px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));opacity:0;transition:opacity .4s ease}
+.gd-wrap.on{opacity:1}
+.gd{width:min(100%,460px);max-height:calc(100% - 8px);overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:18px 18px 12px 12px;
+  padding:1.5rem 1.3rem 1.2rem;box-shadow:0 -10px 50px rgba(0,0,0,.35);transform:translateY(30px);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.gd-wrap.on .gd{transform:none}
+.gd .label{text-align:center}
+.gd h2{font-family:var(--f-display);font-size:clamp(1.45rem,5.5vw,1.8rem);line-height:1.2;text-align:center;margin:.35rem 0 1rem}
+.gd h2 em{font-style:italic;color:var(--gold)}
+.gd ol{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.gd li{display:grid;grid-template-columns:40px 1fr;gap:.85rem;align-items:center;font-size:1.04rem;line-height:1.45}
+.gd li .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--velvet);color:var(--gold-hi)}
+.gd li .n svg{width:20px;height:20px}
+.gd li b{font-weight:500;color:var(--rose)}
+.gd-go{display:block;width:100%;margin-top:1.2rem;padding:1rem;border:0;border-radius:999px;cursor:pointer;font-family:var(--f-label);font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:var(--velvet);
+  background:linear-gradient(100deg,#C99A3E,#F2D27E 45%,#C99A3E);box-shadow:0 10px 24px -10px rgba(201,154,62,.7)}
+
+.cue{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:85;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:.5rem;padding:.65rem 1.05rem;border-radius:999px;background:var(--velvet);color:var(--gold-hi);border:1px solid rgba(227,188,98,.6);
+  font-family:var(--f-label);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:opacity .5s,transform .5s}
+.cue.on{opacity:1;transform:translate(-50%,0)}
+.cue svg{width:14px;height:14px;animation:cueBob 1.4s ease-in-out infinite}
+@keyframes cueBob{50%{transform:translateY(4px)}}
+
+.nx{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:86;width:min(calc(100% - 24px),430px);transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:1rem 1.1rem;box-shadow:0 18px 44px -14px rgba(0,0,0,.45);transition:opacity .45s,transform .45s}
+.nx.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.nx .top{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.nx .prog{font-family:var(--f-label);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.nx .x{border:0;background:none;cursor:pointer;font-size:1.4rem;line-height:1;color:var(--muted);padding:.1rem .35rem}
+.nx .bar{height:3px;border-radius:3px;background:var(--line);margin:.5rem 0 .7rem;overflow:hidden}
+.nx .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transition:width .6s}
+.nx p{font-size:1.04rem;line-height:1.45}
+.nx p b{font-family:var(--f-display);font-weight:400;font-size:1.2em;color:var(--rose)}
+.nx a.go{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:.8rem;padding:.8rem;border-radius:999px;text-decoration:none;background:var(--velvet);color:var(--gold-hi);font-family:var(--f-label);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase}
+.nx a.go svg{width:14px;height:14px}
+
+/* pages the guest has not opened yet get a small glowing dot */
+.nav a.lk.unseen,.mnav a.unseen,.quick a.unseen{position:relative}
+.nav a.lk.unseen::after,.mnav a.unseen::after{content:"";position:absolute;top:2px;right:-9px;width:7px;height:7px;border-radius:50%;background:var(--gold-hi);box-shadow:0 0 0 0 rgba(227,188,98,.6);animation:dot 1.8s ease-out infinite}
+.mnav a.unseen::after{top:.75em;right:.15em}
+@keyframes dot{to{box-shadow:0 0 0 7px rgba(227,188,98,0)}}
+.xcard{position:relative}
+.xcard.seen::after{content:"Visited ✓";position:absolute;top:14px;right:14px;font-family:var(--f-label);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-hi);border:1px solid rgba(227,188,98,.5);border-radius:999px;padding:.3rem .6rem}
+.xcard.new::after{content:"Not seen yet";position:absolute;top:14px;right:14px;font-family:var(--f-label);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--velvet);background:var(--gold-hi);border-radius:999px;padding:.3rem .6rem}
+@media (prefers-reduced-motion:reduce){.dc-card{transition:none}.cue svg,.dc-ic,.dc-tap i,.nav a.lk.unseen::after,.mnav a.unseen::after{animation:none}}
+@media (max-height:680px){.gd{padding:1.1rem 1rem .9rem}.gd h2{margin:.2rem 0 .6rem;font-size:1.35rem}.gd ol{gap:.45rem}.gd li{font-size:.95rem;line-height:1.35;grid-template-columns:34px 1fr;gap:.6rem}.gd li .n{width:34px;height:34px}.gd-go{margin-top:.8rem;padding:.85rem}}
+
+/* ═════════ ONE-TIME TIPS ═════════ */
+.tip-b{position:absolute;z-index:88;width:max-content;max-width:min(300px,calc(100vw - 28px));padding:.85rem .95rem .8rem;border-radius:12px;
+  background:var(--velvet);color:var(--on-velvet);border:1px solid var(--gold-hi);box-shadow:0 16px 36px -12px rgba(0,0,0,.55);
+  opacity:0;transform:translateY(6px) scale(.97);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.tip-b.on{opacity:1;transform:none;pointer-events:auto}
+.tip-b::after{content:"";position:absolute;left:var(--ax,50%);width:14px;height:14px;background:var(--velvet);border:1px solid var(--gold-hi);transform:translateX(-50%) rotate(45deg)}
+.tip-b.below::after{top:-8px;border-right:0;border-bottom:0}
+.tip-b.above::after{bottom:-8px;border-left:0;border-top:0}
+.tip-b .tt{display:flex;gap:.6rem;align-items:flex-start;font-size:1rem;line-height:1.4}
+.tip-b .tt svg{flex:none;width:22px;height:22px;color:var(--gold-hi);margin-top:1px;animation:tipTap 1.3s ease-in-out infinite}
+@keyframes tipTap{0%,100%{transform:translateY(0)}45%{transform:translateY(3px) scale(.92)}}
+.tip-b b{color:var(--gold-hi);font-weight:500}
+.tip-b .ok{display:block;margin:.6rem 0 0 auto;border:1px solid rgba(227,188,98,.6);background:none;color:var(--gold-hi);border-radius:999px;padding:.4rem .9rem;cursor:pointer;
+  font-family:var(--f-label);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase}
+.hint-glow{animation:hintGlow 1.6s ease-out infinite!important}
+@keyframes hintGlow{0%{box-shadow:0 0 0 0 rgba(227,188,98,.75)}100%{box-shadow:0 0 0 14px rgba(227,188,98,0)}}
+
+/* "Read the story" looks like a button, so guests know it opens */
+.story summary{padding:.55rem .95rem;border:1px solid var(--gold);border-radius:999px;transition:background .25s,color .25s}
+.story summary:hover,.story details[open] summary{background:var(--gold);color:var(--card)}
+@media (prefers-reduced-motion:reduce){.tip-b .tt svg,.hint-glow{animation:none!important}}

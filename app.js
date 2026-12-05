@@ -74,6 +74,30 @@
       o.connect(v); v.connect(g); o.start(now); o.stop(now+d+.05);
     });
   }
+  function tada(){
+    if(!soundOn||!ctx())return;
+    const now=actx.currentTime, g=actx.createGain(); g.gain.value=.11; g.connect(out); g.connect(verb);
+    /* soft whoosh as the card flips */
+    const len=Math.floor(actx.sampleRate*.35), nb=actx.createBuffer(1,len,actx.sampleRate), d=nb.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)*.5;
+    const ns=actx.createBufferSource(), bp=actx.createBiquadFilter(), ng=actx.createGain();
+    ns.buffer=nb; bp.type='bandpass'; bp.frequency.setValueAtTime(600,now); bp.frequency.exponentialRampToValueAtTime(3200,now+.3); bp.Q.value=1.2; ng.gain.value=.35;
+    ns.connect(bp); bp.connect(ng); ng.connect(g); ns.start(now);
+    /* happy rising arpeggio, like a little celesta */
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{
+      const t=now+.18+i*.075, o=actx.createOscillator(), o2=actx.createOscillator(), v=actx.createGain();
+      o.type='triangle'; o.frequency.value=f; o2.type='sine'; o2.frequency.value=f*2;
+      v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(i===4?.5:.35,t+.01); v.gain.exponentialRampToValueAtTime(.0001,t+(i===4?1.2:.5));
+      o.connect(v); o2.connect(v); v.connect(g); o.start(t); o2.start(t); o.stop(t+1.3); o2.stop(t+1.3);
+    });
+    /* sparkles on top */
+    for(let i=0;i<6;i++){
+      const t=now+.55+i*.06+Math.random()*.03, o=actx.createOscillator(), v=actx.createGain();
+      o.type='sine'; o.frequency.value=2600+Math.random()*1800;
+      v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.12,t+.005); v.gain.exponentialRampToValueAtTime(.0001,t+.25);
+      o.connect(v); v.connect(g); o.start(t); o.stop(t+.3);
+    }
+  }
   function fadeTo(v,ms,done){
     clearInterval(fadeT); const st=bgm.volume, t0=performance.now();
     fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms); try{bgm.volume=Math.max(0,Math.min(1,st+(v-st)*k))}catch(e){} if(k>=1){clearInterval(fadeT);done&&done()}},50);
@@ -105,11 +129,18 @@
   }
   if($('#soundBtn')) $('#soundBtn').addEventListener('click',()=>setSound(!soundOn));
   $('#musicFab').addEventListener('click',()=>setSound(!soundOn));
-  document.addEventListener('pointerdown',()=>{ if(soundOn&&!musicOn) startMusic() });
-  document.addEventListener('keydown',()=>{ if(soundOn&&!musicOn) startMusic() });
+  /* any tap or key press: start the song, or restart it if the phone paused it (calls, other apps, lock screen) */
+  function wake(){
+    if(!soundOn) return;
+    if(actx&&actx.state!=='running'&&!document.hidden){ try{ actx.resume() }catch(e){} }
+    if(!finished||document.hidden) return;
+    if(!musicOn) startMusic();
+    else if(bgm.paused){ const pr=bgm.play(); if(pr&&pr.catch) pr.catch(()=>{}) }
+  }
+  ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{passive:true,capture:true}));
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){ bgm.pause(); if(actx) actx.suspend(); }
-    else if(soundOn){ if(musicOn) bgm.play().catch(()=>{}); if(actx) actx.resume(); }
+    else if(soundOn){ if(musicOn){ const pr=bgm.play(); if(pr&&pr.catch) pr.catch(()=>{}) } if(actx) actx.resume(); }
   });
   syncSoundUI();
 
@@ -147,7 +178,7 @@
     $('#flash').classList.add('go'); bell(true); startMusic();
     try{ sessionStorage.setItem('rn-opened','1') }catch(e){}
     setTimeout(()=>{intro.classList.add('done');document.body.classList.remove('locked');burst()},reduce?50:600);
-    setTimeout(()=>{intro.hidden=true;showFabs()},reduce?100:1900);
+    setTimeout(()=>{intro.hidden=true;showFabs();setTimeout(welcome,reduce?50:500)},reduce?100:1900);
   }
   $('#openBtn').addEventListener('click',openInvite);
   $('#seal').addEventListener('click',openInvite);
@@ -349,10 +380,215 @@
     requestAnimationFrame(loop);
   }
   if(!reduce)requestAnimationFrame(loop);
+
+  /* ── guest help: welcome guide, scroll cue, "next page" suggestion ── */
+  const PAGES=[
+    {file:'index.html',name:'The Invitation',about:'events, guest guide and venues'},
+    {file:'rituals.html',name:'Rituals & Saptapadi',about:'the twelve wedding rituals and seven sacred steps'},
+    {file:'stories.html',name:'Love Stories',about:'four divine love stories from our scriptures'},
+    {file:'gita.html',name:'Gita Gyan',about:'six Gita verses for a happy married life'}
+  ];
+  const ss=(k,v)=>{ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v) }catch(e){ return null } };
+  let seenSet=[]; try{ seenSet=JSON.parse(localStorage.getItem('rn-seen')||'[]') }catch(e){}
+  function markSeen(f){ if(!seenSet.includes(f)){ seenSet.push(f); try{ localStorage.setItem('rn-seen',JSON.stringify(seenSet)) }catch(e){} } }
+  const isSeen=f=>seenSet.includes(f);
+  function paintSeen(){
+    document.querySelectorAll('.nav a.lk, #mnav a').forEach(a=>{
+      const t=linkTarget(a); const page=t&&(t.file!=='index.html'||t.hash===''||t.hash==='#home');
+      a.classList.toggle('unseen',!!(page&&!isSeen(t.file)&&t.file!==curPage()));
+    });
+    document.querySelectorAll('.xcard').forEach(a=>{ const t=linkTarget(a); if(!t) return; a.classList.toggle('seen',isSeen(t.file)); a.classList.toggle('new',!isSeen(t.file)) });
+  }
+  const esc=t=>t.replace(/&/g,'&amp;');
+  const ARW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function welcome(){
+    if(ss('rn-guide')==='1'){ showCue(); return }
+    ss('rn-guide','1');
+    const phone=matchMedia('(max-width:900px)').matches;
+    const ic={
+      scroll:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="8" height="12" rx="4"/><path d="M10 5v3M6 16l4 3 4-3"/></svg>',
+      menu:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>',
+      music:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15V4l9-2v11"/><circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="13" r="2.5"/></svg>',
+      tap:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V4a1.5 1.5 0 0 1 3 0v5l4 1c1 .3 1.5 1 1.3 2l-1 5H8l-3-4c-.6-.8.4-2 1.4-1.4L8 13"/></svg>'
+    };
+    const w=document.createElement('div'); w.className='gd-wrap'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','gdTitle');
+    w.innerHTML=`<div class="gd">
+      <p class="label">Welcome to our wedding</p>
+      <h2 id="gdTitle">How to enjoy <em>our invitation</em></h2>
+      <ol>
+        <li><span class="n">${ic.scroll}</span><span><b>Scroll down slowly</b> to read the whole invitation: the events, the guest guide and how to reach Derol and Sampla.</span></li>
+        <li><span class="n">${ic.menu}</span><span>${phone?'Tap <b>☰ Menu</b> at the top right':'Use the <b>menu at the top</b>'} to open our other pages: <b>Rituals</b>, <b>Love Stories</b> and <b>Gita Gyan</b>. Pages you haven't seen yet have a small gold dot.</span></li>
+        <li><span class="n">${ic.tap}</span><span><b>Tap the boxes and buttons</b> you find along the way. Some of them hide little surprises.</span></li>
+        <li><span class="n">${ic.music}</span><span>Music is on. Tap the <b>music button</b> at the bottom left any time to mute or play it.</span></li>
+      </ol>
+      <button class="gd-go" type="button" id="gdGo">Start reading</button>
+    </div>`;
+    document.body.appendChild(w);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')));
+    const close=()=>{ w.classList.remove('on'); setTimeout(()=>w.remove(),450); setTimeout(showCue,500) };
+    w.querySelector('#gdGo').addEventListener('click',close);
+    w.addEventListener('click',e=>{ if(e.target===w) close() });
+    setTimeout(()=>{ try{ w.querySelector('#gdGo').focus({preventScroll:true}) }catch(e){} },300);
+  }
+
+  let cue=null, cueT=null;
+  function showCue(){
+    if(scrollY>60||document.querySelector('.gd-wrap')||ss('rn-guide')!=='1') return;
+    if(document.documentElement.scrollHeight<innerHeight*1.6) return;
+    if(!cue){ cue=document.createElement('div'); cue.className='cue'; cue.setAttribute('aria-hidden','true');
+      cue.innerHTML='Scroll down to read<svg viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      document.body.appendChild(cue) }
+    cue.classList.add('on'); clearTimeout(cueT); cueT=setTimeout(hideCue,14000);
+  }
+  function hideCue(){ if(cue) cue.classList.remove('on') }
+
+  let nx=null, nxShown=false, nxClosed=false, nxReady=0;
+  function hideNx(){ if(nx) nx.classList.remove('on') }
+  function suggestNext(){
+    const cur=curPage(), k=PAGES.findIndex(p=>p.file===cur);
+    const order=PAGES.slice(k+1).concat(PAGES.slice(0,k+1)).filter(p=>p.file!==cur);
+    const next=order.find(p=>!isSeen(p.file));
+    const n=PAGES.filter(p=>isSeen(p.file)).length;
+    if(!nx){ nx=document.createElement('div'); nx.className='nx'; nx.setAttribute('role','status'); document.body.appendChild(nx) }
+    if(next){
+      nx.innerHTML=`<div class="top"><span class="prog">You've seen ${n} of ${PAGES.length} pages</span><button class="x" type="button" aria-label="Close">×</button></div>
+        <div class="bar"><i style="width:${n/PAGES.length*100}%"></i></div>
+        <p>Don't miss <b>${esc(next.name)}</b>: ${next.about}.</p>
+        <a class="go" href="${next.file}">Open ${esc(next.name)} ${ARW}</a>`;
+    }else{
+      if(ss('rn-alldone')==='1') return false;
+      ss('rn-alldone','1');
+      nx.innerHTML=`<div class="top"><span class="prog">All ${PAGES.length} pages seen</span><button class="x" type="button" aria-label="Close">×</button></div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <p>You've explored our whole wedding website. <b>Thank you!</b> We can't wait to celebrate with you in Derol and Sampla.</p>
+        ${cur!=='index.html'?`<a class="go" href="index.html#celebrations">See the events again ${ARW}</a>`:''}`;
+    }
+    nx.querySelector('.x').addEventListener('click',()=>{ nxClosed=true; hideNx() });
+    nx.classList.add('on'); return true;
+  }
+  addEventListener('scroll',()=>{
+    if(scrollY>120) hideCue();
+    if(!finished||nxClosed||performance.now()<nxReady) return;
+    const h=document.documentElement.scrollHeight-innerHeight, p=h>0?scrollY/h:0;
+    if(p>.82&&!nxShown){ nxShown=suggestNext()!==false }
+    else if(nxShown&&p<.6){ hideNx(); nxShown=false }
+  },{passive:true});
+  if(finished) setTimeout(welcome,isHome?600:1200);
+
+
+  /* ── one-time tips: a small bubble that points at what to tap, shown once per guest, then never again ── */
+  const TIPS=[
+    {id:'gita', sel:'#gitaTabs button', area:'#gitaTabs',
+      text:()=>matchMedia('(max-width:820px)').matches
+        ? 'Tap any <b>verse name</b> to read that shloka. <b>Swipe this row</b> to see all six.'
+        : 'Click any <b>verse</b> on the left to read that shloka. They also change on their own.'},
+    {id:'story', sel:'.story summary', area:'.stories',
+      text:()=>'Tap <b>“Read the story”</b> to open the full story. Every card has one.'},
+    {id:'rail', sel:'#railNext', area:'#rail',
+      text:()=>'These cards move slowly on their own. <b>Swipe</b> them or tap the <b>arrows</b> to read each step at your own pace. Touching a card pauses it.'},
+    {id:'wheel', sel:'#wheel .step', area:'#wheel',
+      text:()=>'Tap any <b>number around the fire</b> to read that promise of the Saptapadi.'},
+    {id:'dress', sel:'#dcBtn', area:'#dcBtn',
+      text:()=>'Go on, <b>tap the card</b>. Our dress code is a surprise!'}
+  ];
+  const tipSeen=id=>{ try{ return localStorage.getItem('rn-tip-'+id)==='1' }catch(e){ return true } };
+  const tipDone=id=>{ try{ localStorage.setItem('rn-tip-'+id,'1') }catch(e){} };
+  const tipUndo=id=>{ try{ localStorage.removeItem('rn-tip-'+id) }catch(e){} };
+  let tipShownAt=0;
+  let tipEl=null, tipNow=null, tipTarget=null, tipHideT=null, tipCandidate=null, tipSince=0, tipQ=false, tipLastScroll=0;
+  const ICON_TAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12V5a1.8 1.8 0 0 1 3.6 0v5.5l4.6 1.1c1.2.3 1.8 1.3 1.5 2.4l-1.1 5.5H9.5l-3.4-4.6c-.8-1 .4-2.4 1.6-1.7L9 15"/><path d="M5 5.5 3.5 4M8 2.5 7.7 1M12.5 2.6l.6-1.4"/></svg>';
+  function hideTip(mark){
+    if(!tipNow) return;
+    if(mark!==false) tipDone(tipNow.id);
+    else if(performance.now()-tipShownAt<2500) tipUndo(tipNow.id);   /* only glimpsed it: allow it once more later */
+    clearTimeout(tipHideT);
+    if(tipEl) tipEl.classList.remove('on');
+    document.querySelectorAll('.hint-glow').forEach(e=>e.classList.remove('hint-glow'));
+    tipNow=null; tipTarget=null;
+  }
+  function placeTip(){
+    if(!tipEl||!tipTarget) return;
+    const r=tipTarget.getBoundingClientRect(), bw=tipEl.offsetWidth, bh=tipEl.offsetHeight, gap=14;
+    const below=r.top>bh+gap+70 ? false : true;          /* above the target when there is room under the top bar */
+    let x=r.left+r.width/2-bw/2; x=Math.max(12,Math.min(innerWidth-bw-12,x));
+    const y=below ? r.bottom+gap : r.top-bh-gap;
+    tipEl.style.left=(x+scrollX)+'px'; tipEl.style.top=(y+scrollY)+'px';
+    tipEl.classList.toggle('below',below); tipEl.classList.toggle('above',!below);
+    tipEl.style.setProperty('--ax',Math.max(18,Math.min(bw-18,r.left+r.width/2-x))+'px');
+  }
+  function showTip(t,target){
+    if(!tipEl){
+      tipEl=document.createElement('div'); tipEl.className='tip-b'; tipEl.setAttribute('role','status');
+      document.body.appendChild(tipEl);
+    }
+    tipNow=t; tipTarget=target; tipDone(t.id); tipShownAt=performance.now();
+    tipEl.innerHTML=`<div class="tt">${ICON_TAP}<span>${t.text()}</span></div><button class="ok" type="button">Got it</button>`;
+    tipEl.querySelector('.ok').addEventListener('click',()=>hideTip());
+    target.classList.add('hint-glow');
+    placeTip(); requestAnimationFrame(()=>{ placeTip(); tipEl.classList.add('on') });
+    clearTimeout(tipHideT); tipHideT=setTimeout(()=>hideTip(),10000);
+  }
+  function blocked(){ return !finished||document.querySelector('.gd-wrap')||document.body.classList.contains('menu-open')||document.hidden }
+  function tipCheck(){
+    tipQ=false;
+    if(tipNow){ placeTip();
+      const r=tipTarget&&tipTarget.isConnected?tipTarget.getBoundingClientRect():null;
+      if(!r||r.bottom<60||r.top>innerHeight) hideTip(false);     /* scrolled away before reading it: allow it again later */
+      return }
+    if(blocked()) return;
+    const now=performance.now();
+    const t=TIPS.find(t=>{
+      if(tipSeen(t.id)) return false;
+      const area=document.querySelector(t.area), target=document.querySelector(t.sel);
+      if(!area||!target) return false;
+      const r=area.getBoundingClientRect(), tr=target.getBoundingClientRect();
+      return r.top<innerHeight*.75&&r.bottom>innerHeight*.3&&tr.top>70&&tr.bottom<innerHeight-70;
+    });
+    if(!t){ tipCandidate=null; return }
+    if(tipCandidate!==t.id){ tipCandidate=t.id; tipSince=now }
+    /* wait until the guest has paused on the section for a moment, so the tip never jumps in mid-scroll */
+    if(now-tipSince>900&&now-tipLastScroll>500) showTip(t,document.querySelector(t.sel));
+  }
+  addEventListener('scroll',()=>{ tipLastScroll=performance.now(); if(!tipQ){ tipQ=true; requestAnimationFrame(tipCheck) } },{passive:true});
+  addEventListener('resize',()=>{ if(tipNow) placeTip() });
+  setInterval(()=>{ if(!tipQ){ tipQ=true; requestAnimationFrame(tipCheck) } },400);
+  /* once a guest uses a control themselves, they don't need its tip */
+  document.addEventListener('click',e=>{
+    const map=[['#gitaTabs','gita'],['.story summary','story'],['.rail-btns, #rail','rail'],['#wheel .step','wheel'],['#dcBtn','dress']];
+    map.forEach(([sel,id])=>{ if(e.target.closest&&e.target.closest(sel)){ tipDone(id); if(tipNow&&tipNow.id===id) hideTip() } });
+  },true);
+  document.addEventListener('touchstart',e=>{ if(e.target.closest&&e.target.closest('#rail,#gitaTabs')){ const id=e.target.closest('#rail')?'rail':'gita'; tipDone(id); if(tipNow&&tipNow.id===id) hideTip() } },{passive:true});
+
   /* ── page setup, run on first load and after every in-page navigation ── */
+  function initDress(){ const b=$('#dcBtn'); if(!b) return;
+    b.addEventListener('click',()=>{
+      const open=b.getAttribute('aria-expanded')!=='true';
+      b.setAttribute('aria-expanded',open);
+      if(open){ tada(); smallShower() }
+    });
+  }
+
+  /* safety net for the scroll animations: anything on or above the screen is always shown,
+     even if the phone's observer misses it (this was the cause of the occasional blank screen) */
+  let revealQ=false;
+  function revealCheck(){
+    revealQ=false;
+    const lim=innerHeight*1.15;
+    document.querySelectorAll('main .rv:not(.in)').forEach(el=>{ if(el.getBoundingClientRect().top<lim) el.classList.add('in') });
+  }
+  addEventListener('scroll',()=>{ if(!revealQ){ revealQ=true; requestAnimationFrame(revealCheck) } },{passive:true});
+  addEventListener('resize',()=>requestAnimationFrame(revealCheck));
+
   function initPage(){
-    initCountdown(); initWheel(); initRail(); initGita(); initNums();
-    document.querySelectorAll('main .rv:not(.in)').forEach(el=>io.observe(el));
+    const steps=[initCountdown,initWheel,initRail,initGita,initNums,initDress];
+    steps.forEach(f=>{ try{f()}catch(e){} });
+    if('IntersectionObserver' in window) document.querySelectorAll('main .rv:not(.in)').forEach(el=>io.observe(el));
+    else document.querySelectorAll('main .rv').forEach(el=>el.classList.add('in'));
+    revealCheck(); setTimeout(revealCheck,400); setTimeout(revealCheck,1500);
+    markSeen(curPage()); paintSeen();
+    nxShown=false; nxClosed=false; hideNx(); nxReady=performance.now()+900;
+    if(finished) setTimeout(showCue,700);
   }
 
   /* ── in-page navigation: other pages are swapped into this document, so the song never stops ── */
@@ -379,25 +615,34 @@
   function remember(file,hash,push){ try{ history[push?'pushState':'replaceState']({file,hash},'',file+(hash||'')) }catch(e){} }
   let navBusy=false;
   async function go(file,hash,push){
+    setMenu(false); hideNx(); hideCue(); hideTip(false);
     if(file===curPage()){ if(push) remember(file,hash,true); toHash(hash,true); return }
     if(navBusy) return; navBusy=true;
     const main=$('main'); main.classList.add('leaving');
     let doc=null;
     try{ doc=await getPage(file) }catch(e){}
     const nm=doc&&doc.querySelector('main[data-page]');
-    if(!nm){ location.href=file+(hash||''); return }   /* fall back to a normal page load */
-    if(!reduce) await new Promise(r=>setTimeout(r,230));
-    cleanups.splice(0).forEach(f=>{ try{f()}catch(e){} });
-    const fresh=document.importNode(nm,true); fresh.classList.add('entering');
-    main.replaceWith(fresh);
-    const nu=doc.querySelector('.nav ul'), mi=doc.querySelector('#mnav .mnav-in');
-    if(nu) $('.nav ul').innerHTML=nu.innerHTML;
-    if(mi) $('#mnav .mnav-in').innerHTML=mi.innerHTML;
-    if(doc.title) document.title=doc.title;
-    if(push) remember(file,hash,true);
-    initPage(); toHash(hash,false); onScroll();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>fresh.classList.remove('entering')));
-    navBusy=false;
+    if(!nm){ main.classList.remove('leaving'); navBusy=false; location.href=file+(hash||''); return }   /* fall back to a normal page load */
+    try{
+      if(!reduce) await new Promise(r=>setTimeout(r,230));
+      cleanups.splice(0).forEach(f=>{ try{f()}catch(e){} });
+      const fresh=document.importNode(nm,true); fresh.classList.add('entering');
+      main.replaceWith(fresh);
+      const nu=doc.querySelector('.nav ul'), mi=doc.querySelector('#mnav .mnav-in');
+      if(nu) $('.nav ul').innerHTML=nu.innerHTML;
+      if(mi) $('#mnav .mnav-in').innerHTML=mi.innerHTML;
+      if(doc.title) document.title=doc.title;
+      if(push) remember(file,hash,true);
+      initPage(); toHash(hash,false); onScroll();
+      const show=()=>fresh.classList.remove('entering');
+      requestAnimationFrame(()=>requestAnimationFrame(show));
+      setTimeout(show,600);          /* in case the phone skips animation frames */
+    }catch(e){
+      navBusy=false; location.href=file+(hash||''); return;
+    }finally{
+      navBusy=false;
+      document.querySelectorAll('main.leaving').forEach(m=>{ if(m.isConnected) m.classList.remove('leaving') });
+    }
   }
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
@@ -410,6 +655,12 @@
   document.addEventListener('touchstart',warm,{passive:true});
   remember(curPage(),location.hash,false);
   addEventListener('popstate',e=>{ const st=e.state; if(st&&st.file) go(st.file,st.hash,false) });
+  addEventListener('pageshow',e=>{
+    document.querySelectorAll('main').forEach(m=>m.classList.remove('leaving','entering'));
+    navBusy=false; setMenu(false); revealCheck();
+    if(finished) document.body.classList.remove('locked');
+    if(e.persisted&&soundOn&&musicOn&&bgm.paused){ const pr=bgm.play(); if(pr&&pr.catch) pr.catch(()=>{}) }
+  });
 
   initPage();
 })();
