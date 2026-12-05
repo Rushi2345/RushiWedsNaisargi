@@ -12,7 +12,7 @@
 <meta property="og:title" content="Rushi &amp; Naisargi · Shubh Vivah">
 <meta property="og:description" content="You are invited · 9–11 February 2027 · Derol to Sampla">
 <meta property="og:image" content="logo.webp">
-<script>try{if(sessionStorage.getItem('rn-opened')==='1')document.documentElement.classList.add('opened')}catch(e){}</script>
+<script>try{var R=sessionStorage.getItem('rn-replay')==='1';if(!R&&(sessionStorage.getItem('rn-opened')==='1'||localStorage.getItem('rn-complete')==='1'))document.documentElement.classList.add('opened')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Tiro+Devanagari+Sanskrit&display=swap">
@@ -308,22 +308,17 @@
     <div class="guide one">
       <div class="rv" style="min-width:0">
         <h3 class="col">Our dress code</h3>
-        <div class="dc" id="dressCode">
-          <button class="dc-card" id="dcBtn" type="button" aria-expanded="false" aria-controls="dcBack">
-            <span class="dc-face dc-front">
-              <svg class="dc-ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8c0 5 3.6 8 8 8s8-3 8-8"/><path d="M24 8 12 14l-6 14 9 3 3-7v32h28V24l3 7 9-3-6-14-12-6"/><path d="M32 30v18" opacity=".5"/><circle cx="32" cy="34" r="1.4" fill="currentColor"/><circle cx="32" cy="41" r="1.4" fill="currentColor"/></svg>
-              <span class="dc-kicker">Psst… a top secret</span>
-              <span class="dc-title">Tap to know our dress code</span>
-              <span class="dc-tap"><i aria-hidden="true"></i>Tap here</span>
-            </span>
-            <span class="dc-face dc-back" id="dcBack">
-              <span class="dc-kicker">The official dress code is…</span>
-              <span class="dc-title">There is none!</span>
-              <span class="dc-msg">We will never order you to wear anything for us. Wear whatever makes you happy and comfortable. The only thing we want is <b>you</b>: just come, celebrate and enjoy with us.</span>
-              <span class="dc-must">Only must-wear: a big smile</span>
-              <span class="dc-tap small">Tap again to close</span>
-            </span>
-          </button>
+        <div class="sc-wrap" id="dressCode">
+          <div class="sc" id="scratch">
+            <div class="sc-msg" id="scMsg">
+              <p class="sc-kicker">Official dress code</p>
+              <p class="sc-title">Absolutely none!</p>
+              <p class="sc-text">No colour charts, no themes and definitely no fashion police. Wear whatever makes you feel comfortable and happy. The only dress code we truly care about is <b>your presence</b>.</p>
+              <p class="sc-must">Strictly compulsory: a big smile &amp; your dancing shoes</p>
+            </div>
+            <canvas class="sc-foil" id="scFoil" aria-hidden="true"></canvas>
+          </div>
+          <button class="sc-skip" id="scSkip" type="button">Can't scratch? Tap here to reveal</button>
         </div>
       </div>
       <!-- <div class="tips rv">

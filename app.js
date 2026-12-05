@@ -5,7 +5,17 @@
   const dpr=Math.min(devicePixelRatio||1,2);
   const cleanups=[];   /* undo timers and observers of the current page before another page is swapped in */
   const intro=$('#intro'), isHome=!!intro;
-  let opened=false; try{ opened=sessionStorage.getItem('rn-opened')==='1' }catch(e){}
+  /* the envelope and darshan play on every new visit, until the guest has explored all four pages;
+     after that they know the website, so it opens straight away (they can still replay the opening) */
+  let opened=false, complete=false, replay=false, returning=false;
+  try{
+    complete=localStorage.getItem('rn-complete')==='1';
+    replay=sessionStorage.getItem('rn-replay')==='1'; sessionStorage.removeItem('rn-replay');
+    const thisVisit=sessionStorage.getItem('rn-opened')==='1';
+    opened=!replay&&(thisVisit||complete);
+    returning=isHome&&opened&&!thisVisit;
+    if(opened) sessionStorage.setItem('rn-opened','1');
+  }catch(e){}
   let finished=!isHome||opened, dustOn=false;   /* sub-pages, and a return visit to home, skip the opening */
   if(isHome&&!opened) document.body.classList.add('locked');
 
@@ -390,7 +400,10 @@
   ];
   const ss=(k,v)=>{ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v) }catch(e){ return null } };
   let seenSet=[]; try{ seenSet=JSON.parse(localStorage.getItem('rn-seen')||'[]') }catch(e){}
-  function markSeen(f){ if(!seenSet.includes(f)){ seenSet.push(f); try{ localStorage.setItem('rn-seen',JSON.stringify(seenSet)) }catch(e){} } }
+  function markSeen(f){
+    if(!seenSet.includes(f)){ seenSet.push(f); try{ localStorage.setItem('rn-seen',JSON.stringify(seenSet)) }catch(e){} }
+    if(PAGES.every(p=>seenSet.includes(p.file))){ try{ localStorage.setItem('rn-complete','1') }catch(e){} }
+  }
   const isSeen=f=>seenSet.includes(f);
   function paintSeen(){
     document.querySelectorAll('.nav a.lk, #mnav a').forEach(a=>{
@@ -403,8 +416,10 @@
   const ARW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function welcome(){
-    if(ss('rn-guide')==='1'){ showCue(); return }
-    ss('rn-guide','1');
+    let read=false; try{ read=localStorage.getItem('rn-guide')==='1' }catch(e){}
+    if(returning){ welcomeBack(); return }
+    if(read||ss('rn-guide')==='1'){ ss('rn-guide','1'); showCue(); return }
+    ss('rn-guide','1'); try{ localStorage.setItem('rn-guide','1') }catch(e){}
     const phone=matchMedia('(max-width:900px)').matches;
     const ic={
       scroll:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="8" height="12" rx="4"/><path d="M10 5v3M6 16l4 3 4-3"/></svg>',
@@ -432,9 +447,26 @@
     setTimeout(()=>{ try{ w.querySelector('#gdGo').focus({preventScroll:true}) }catch(e){} },300);
   }
 
+  function welcomeBack(){
+    const w=document.createElement('div'); w.className='wb'; w.setAttribute('role','status');
+    w.innerHTML=`<button class="x" type="button" aria-label="Close">×</button>
+      <p class="label">Welcome back</p>
+      <p class="t">You've already seen our whole invitation, so we opened it straight away for you.</p>
+      <p class="s">Tap anywhere to start the music.</p>
+      <button class="rp" type="button">Watch the opening and blessings again</button>`;
+    document.body.appendChild(w);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')));
+    const close=()=>{ w.classList.remove('on'); setTimeout(()=>w.remove(),500) };
+    w.querySelector('.x').addEventListener('click',close);
+    w.querySelector('.rp').addEventListener('click',()=>{
+      try{ sessionStorage.setItem('rn-replay','1'); sessionStorage.removeItem('rn-opened') }catch(e){}
+      location.href='index.html';
+    });
+    setTimeout(close,12000);
+  }
   let cue=null, cueT=null;
   function showCue(){
-    if(scrollY>60||document.querySelector('.gd-wrap')||ss('rn-guide')!=='1') return;
+    if(complete||scrollY>60||document.querySelector('.gd-wrap')||document.querySelector('.wb.on')||ss('rn-guide')!=='1') return;
     if(document.documentElement.scrollHeight<innerHeight*1.6) return;
     if(!cue){ cue=document.createElement('div'); cue.className='cue'; cue.setAttribute('aria-hidden','true');
       cue.innerHTML='Scroll down to read<svg viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -457,7 +489,8 @@
         <p>Don't miss <b>${esc(next.name)}</b>: ${next.about}.</p>
         <a class="go" href="${next.file}">Open ${esc(next.name)} ${ARW}</a>`;
     }else{
-      if(ss('rn-alldone')==='1') return false;
+      let shown=false; try{ shown=localStorage.getItem('rn-alldone')==='1'; localStorage.setItem('rn-alldone','1') }catch(e){ shown=ss('rn-alldone')==='1' }
+      if(shown) return false;
       ss('rn-alldone','1');
       nx.innerHTML=`<div class="top"><span class="prog">All ${PAGES.length} pages seen</span><button class="x" type="button" aria-label="Close">×</button></div>
         <div class="bar"><i style="width:100%"></i></div>
@@ -489,8 +522,8 @@
       text:()=>'These cards move slowly on their own. <b>Swipe</b> them or tap the <b>arrows</b> to read each step at your own pace. Touching a card pauses it.'},
     {id:'wheel', sel:'#wheel .step', area:'#wheel',
       text:()=>'Tap any <b>number around the fire</b> to read that promise of the Saptapadi.'},
-    {id:'dress', sel:'#dcBtn', area:'#dcBtn',
-      text:()=>'Go on, <b>tap the card</b>. Our dress code is a surprise!'}
+    {id:'dress', sel:'#scratch', area:'#scratch',
+      text:()=>'<b>Scratch the gold card</b> with your finger to reveal our dress code!'}
   ];
   const tipSeen=id=>{ try{ return localStorage.getItem('rn-tip-'+id)==='1' }catch(e){ return true } };
   const tipDone=id=>{ try{ localStorage.setItem('rn-tip-'+id,'1') }catch(e){} };
@@ -555,18 +588,77 @@
   setInterval(()=>{ if(!tipQ){ tipQ=true; requestAnimationFrame(tipCheck) } },400);
   /* once a guest uses a control themselves, they don't need its tip */
   document.addEventListener('click',e=>{
-    const map=[['#gitaTabs','gita'],['.story summary','story'],['.rail-btns, #rail','rail'],['#wheel .step','wheel'],['#dcBtn','dress']];
+    const map=[['#gitaTabs','gita'],['.story summary','story'],['.rail-btns, #rail','rail'],['#wheel .step','wheel'],['#scratch, #scSkip','dress']];
     map.forEach(([sel,id])=>{ if(e.target.closest&&e.target.closest(sel)){ tipDone(id); if(tipNow&&tipNow.id===id) hideTip() } });
   },true);
   document.addEventListener('touchstart',e=>{ if(e.target.closest&&e.target.closest('#rail,#gitaTabs')){ const id=e.target.closest('#rail')?'rail':'gita'; tipDone(id); if(tipNow&&tipNow.id===id) hideTip() } },{passive:true});
 
   /* ── page setup, run on first load and after every in-page navigation ── */
-  function initDress(){ const b=$('#dcBtn'); if(!b) return;
-    b.addEventListener('click',()=>{
-      const open=b.getAttribute('aria-expanded')!=='true';
-      b.setAttribute('aria-expanded',open);
-      if(open){ tada(); smallShower() }
-    });
+  /* soft scratching sound while the guest scratches the gold card */
+  let scratchT=0;
+  function scratchSound(){
+    const now=performance.now(); if(now-scratchT<70) return; scratchT=now;
+    if(!soundOn||!ctx()) return;
+    const t=actx.currentTime, len=Math.floor(actx.sampleRate*.05), b=actx.createBuffer(1,len,actx.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+    src.buffer=b; f.type='bandpass'; f.frequency.value=2800+Math.random()*1600; f.Q.value=.9; g.gain.value=.05;
+    src.connect(f); f.connect(g); g.connect(out); src.start(t);
+  }
+
+  function initDress(){ const box=$('#scratch'), cv=$('#scFoil'); if(!box||!cv) return;
+    const g=cv.getContext('2d'); let done=false, drawing=false, last=null, moves=0, W=0, H=0, r=1;
+    function paint(){
+      r=Math.min(devicePixelRatio||1,2); W=box.clientWidth; H=box.clientHeight;
+      cv.width=Math.round(W*r); cv.height=Math.round(H*r); g.setTransform(r,0,0,r,0,0);
+      g.globalCompositeOperation='source-over';
+      const gr=g.createLinearGradient(0,0,W,H);
+      gr.addColorStop(0,'#B8862B'); gr.addColorStop(.28,'#F2D27E'); gr.addColorStop(.5,'#C99A3E'); gr.addColorStop(.72,'#F6DE97'); gr.addColorStop(1,'#A97A22');
+      g.fillStyle=gr; g.fillRect(0,0,W,H);
+      g.globalAlpha=.18; g.strokeStyle='#FFF6DA'; g.lineWidth=1;            /* brushed foil */
+      for(let x=-H;x<W;x+=7){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+H,H); g.stroke() }
+      g.globalAlpha=.55; g.fillStyle='#FFF8E2';                              /* sparkles */
+      for(let k=0;k<70;k++){ const x=Math.random()*W, y=Math.random()*H, s=Math.random()*1.6+.4; g.beginPath(); g.arc(x,y,s,0,6.283); g.fill() }
+      g.globalAlpha=1; g.strokeStyle='rgba(122,86,18,.55)'; g.lineWidth=1; g.setLineDash([5,5]);
+      g.strokeRect(14.5,14.5,W-29,H-29); g.setLineDash([]);
+      g.fillStyle='#4A1A12'; g.textAlign='center'; g.textBaseline='middle';
+      g.font='400 11px Jost, "Century Gothic", sans-serif';
+      const sp=t=>t.split('').join(String.fromCharCode(8202));
+      g.fillText(sp('PSST… TOP SECRET'),W/2,H/2-62);
+      g.font='400 '+Math.min(30,W/13)+'px "Bodoni Moda", Georgia, serif';
+      g.fillText('Scratch to reveal',W/2,H/2-26);
+      g.fillText('our dress code',W/2,H/2+10);
+      g.font='italic 400 16px "EB Garamond", Georgia, serif';
+      g.fillText('Use your finger, like a lottery ticket',W/2,H/2+48);
+      /* little coin */
+      g.beginPath(); g.arc(W/2,H/2+84,13,0,6.283); g.fillStyle='#7A5612'; g.fill();
+      g.beginPath(); g.arc(W/2,H/2+84,9,0,6.283); g.strokeStyle='#F2D27E'; g.lineWidth=1.5; g.stroke();
+      g.fillStyle='#F2D27E'; g.font='700 11px Georgia, serif'; g.fillText('₹',W/2,H/2+85);
+    }
+    function cleared(){
+      const step=10*r|0, data=g.getImageData(0,0,cv.width,cv.height).data; let clear=0, all=0;
+      for(let y=0;y<cv.height;y+=step) for(let x=0;x<cv.width;x+=step){ all++; if(data[(y*cv.width+x)*4+3]<40) clear++ }
+      return clear/all;
+    }
+    function reveal(){
+      if(done) return; done=true; box.classList.add('done'); tada(); smallShower(); tipDone('dress'); if(tipNow&&tipNow.id==='dress') hideTip();
+    }
+    function pos(e){ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top} }
+    function scratch(a,b){
+      g.globalCompositeOperation='destination-out'; g.lineCap='round'; g.lineJoin='round'; g.lineWidth=Math.max(34,W/9);
+      g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+      if(++moves%8===0&&cleared()>.5) reveal();
+    }
+    cv.addEventListener('pointerdown',e=>{ if(done) return; drawing=true; last=pos(e); try{cv.setPointerCapture(e.pointerId)}catch(_){} scratch(last,{x:last.x+.1,y:last.y}); scratchSound(); tipDone('dress'); if(tipNow&&tipNow.id==='dress') hideTip() });
+    cv.addEventListener('pointermove',e=>{ if(!drawing||done) return; const p=pos(e); scratch(last,p); last=p; scratchSound() });
+    const stop=()=>{ if(drawing&&!done&&cleared()>.5) reveal(); drawing=false };
+    cv.addEventListener('pointerup',stop); cv.addEventListener('pointercancel',stop); cv.addEventListener('lostpointercapture',stop);
+    $('#scSkip').addEventListener('click',reveal);
+    const fonts=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+    paint(); fonts.then(()=>{ if(!done) paint() });
+    let rw=box.clientWidth;
+    const onR=()=>{ if(!done&&box.isConnected&&Math.abs(box.clientWidth-rw)>2){ rw=box.clientWidth; moves=0; paint() } };
+    addEventListener('resize',onR); cleanups.push(()=>removeEventListener('resize',onR));
   }
 
   /* safety net for the scroll animations: anything on or above the screen is always shown,
