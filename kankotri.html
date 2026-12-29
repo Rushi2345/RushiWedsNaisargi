@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2A0D12">
+<title>Digital Kankotri Maker · Rushi &amp; Naisargi</title>
+<link rel="icon" href="logo.webp">
+<style>
+@font-face{font-family:"GBaloo";src:url(dk-assets/fonts/baloo-bhai-2-gujarati-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GBaloo";src:url(dk-assets/fonts/baloo-bhai-2-gujarati-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GBaloo";src:url(dk-assets/fonts/baloo-bhai-2-gujarati-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GBaloo";src:url(dk-assets/fonts/baloo-bhai-2-latin-700-normal.woff2) format("woff2");font-weight:600 800;unicode-range:U+0000-00FF,U+2013-2026,U+20B9,U+2192}
+@font-face{font-family:"GSerif";src:url(dk-assets/fonts/noto-serif-gujarati-gujarati-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GSerif";src:url(dk-assets/fonts/noto-serif-gujarati-gujarati-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GSans";src:url(dk-assets/fonts/noto-sans-gujarati-gujarati-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GSans";src:url(dk-assets/fonts/noto-sans-gujarati-gujarati-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0A80-0AFF,U+200C-200D,U+25CC,U+0964-0965}
+@font-face{font-family:"GSans";src:url(dk-assets/fonts/noto-sans-gujarati-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2013-2026,U+20B9,U+2192}
+@font-face{font-family:"GSans";src:url(dk-assets/fonts/noto-sans-gujarati-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2013-2026,U+20B9,U+2192}
+:root{--maroon:#7D1A1E;--deep:#2A0D12;--deep2:#45151D;--gold:#B8862B;--gold2:#E3BC62;--cream:#FBF4E6;--card:#FFFCF5;--ink:#3B2416;--muted:#7A5E45;--line:rgba(162,116,32,.3)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#4a1820,var(--deep) 60%);color:var(--ink);font-family:"GSans",system-ui,sans-serif;
+  padding:calc(18px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;display:grid;gap:16px}
+.hd{text-align:center;color:#F6E7C8;display:grid;justify-items:center;gap:6px;padding:6px 0 4px}
+.hd img{width:74px;height:74px;border-radius:50%;box-shadow:0 0 0 1px var(--gold2),0 0 0 5px rgba(227,188,98,.15)}
+.hd h1{margin:0;font-family:"GBaloo",sans-serif;font-weight:800;font-size:2rem;line-height:1.15;color:var(--gold2)}
+.hd p{margin:0;color:#D7BE93;font-size:.95rem}
+.panel{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:20px 18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+label.l{display:block;font-family:"GBaloo";font-weight:700;color:var(--maroon);font-size:1.05rem;margin-bottom:6px}
+.inp{width:100%;font:600 1.35rem/1.3 "GBaloo",sans-serif;color:var(--deep);padding:14px 14px;border:1.5px solid var(--gold);border-radius:12px;background:#fff;outline:none}
+.inp:focus{border-color:var(--maroon);box-shadow:0 0 0 3px rgba(125,26,30,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{font:600 .95rem "GBaloo";border:1px solid var(--line);background:#FFF6E4;color:var(--maroon);border-radius:999px;padding:6px 12px;cursor:pointer}
+.warn{margin:8px 0 0;font-size:.9rem;color:#A0522D}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode label{display:grid;place-items:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:700 1.05rem "GBaloo";color:var(--muted);cursor:pointer;background:#fff}
+.mode input:checked+label{border-color:var(--maroon);background:var(--maroon);color:#FFF3D6}
+.mode input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.cnt{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted)}
+.cnt input{width:90px;font:700 1.1rem "GBaloo";padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;text-align:center}
+.go{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:100%;margin-top:18px;border:0;border-radius:999px;padding:16px;cursor:pointer;
+  font:800 1.15rem "GBaloo";color:var(--deep);background:linear-gradient(100deg,#C99A3E,#F2D27E 45%,#C99A3E);box-shadow:0 12px 26px -12px rgba(201,154,62,.8)}
+.go small{font:600 .8rem "GSans";letter-spacing:.06em}
+.go[disabled]{opacity:.6}
+.res h2{margin:0 0 4px;font-family:"GBaloo";font-weight:800;color:var(--maroon);font-size:1.35rem;text-align:center}
+.res .sub{margin:0 0 12px;text-align:center;color:var(--muted);font-size:.92rem}
+.pages{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.pages figure{margin:0;scroll-snap-align:center;display:grid;gap:6px}
+.pages img{width:100%;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 24px -14px rgba(0,0,0,.5);background:#fff}
+.pages figcaption{text-align:center;font-size:.8rem;color:var(--muted)}
+.acts{display:grid;gap:10px;margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:14px;cursor:pointer;font:700 1.02rem "GBaloo";border:1.5px solid var(--maroon);background:#fff;color:var(--maroon);text-decoration:none}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.wa{background:#1F8F4E;border-color:#1F8F4E;color:#fff}
+.btn.pdf{background:var(--maroon);color:#FFF3D6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:.85rem;color:var(--muted);line-height:1.5;margin:4px 2px 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--deep);color:var(--gold2);border:1px solid var(--gold2);border-radius:999px;padding:10px 18px;font:700 .95rem "GBaloo";transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.recent h3{margin:0 0 8px;font:700 1rem "GBaloo";color:#D7BE93}
+.recent ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.recent button{font:600 .95rem "GBaloo";border:1px solid rgba(227,188,98,.4);background:rgba(255,255,255,.05);color:#F6E7C8;border-radius:999px;padding:6px 12px;cursor:pointer}
+.busy{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--maroon);font:700 1rem "GBaloo";padding:16px}
+.busy i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--maroon);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+a.site{color:var(--gold2);text-align:center;font-size:.9rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hd">
+    <img src="logo.webp" alt="">
+    <h1>ડિજિટલ કંકોત્રી</h1>
+    <p>મહેમાનનું નામ લખો, કંકોત્રી બનાવો અને WhatsApp પર મોકલો</p>
+  </header>
+
+  <section class="panel" aria-label="Make invitation">
+    <form id="f" autocomplete="off">
+      <label class="l" for="gName">મહેમાનનું નામ (ગુજરાતીમાં)</label>
+      <input class="inp" id="gName" name="gName" lang="gu" inputmode="text" placeholder="દા.ત. શ્રી રમેશભાઈ પટેલ" maxlength="60" required>
+      <div class="chips" aria-label="Quick add">
+        <button type="button" data-pre="શ્રી ">શ્રી</button>
+        <button type="button" data-pre="અ. સૌ. ">અ. સૌ.</button>
+        <button type="button" data-pre="ચિ. ">ચિ.</button>
+        <button type="button" data-suf=" પરિવાર">… પરિવાર</button>
+        <button type="button" data-suf=" પટેલ">… પટેલ</button>
+      </div>
+      <p class="warn" id="warn" hidden>નામ ગુજરાતીમાં લખવા વિનંતી. (Please type the name in Gujarati.)</p>
+
+      <div class="mode" role="radiogroup" aria-label="Invite">
+        <input type="radio" name="mode" id="mFam" value="fam" checked><label for="mFam">સહકુટુંબ</label>
+        <input type="radio" name="mode" id="mOne" value="one"><label for="mOne">વ્યક્તિ</label>
+      </div>
+      <div class="cnt" id="cntRow" hidden>
+        <label for="cnt">કેટલી વ્યક્તિ?</label>
+        <input id="cnt" type="number" min="1" max="20" value="1" inputmode="numeric">
+      </div>
+
+      <button class="go" id="goBtn" type="submit">ડિજિટલ કંકોત્રી બનાવો <small>Make Digital Invitation</small></button>
+    </form>
+  </section>
+
+  <section class="panel res" id="res" hidden aria-live="polite">
+    <div class="busy" id="busy"><i></i>કંકોત્રી બની રહી છે…</div>
+    <div id="out" hidden>
+      <h2 id="resTitle"></h2>
+      <p class="sub">ચાર પાનાંની કંકોત્રી તૈયાર છે. બાજુમાં સ્વાઇપ કરીને જુઓ.</p>
+      <div class="pages" id="pages"></div>
+      <div class="acts">
+        <button class="btn wa" id="shareImg" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>WhatsApp પર ફોટા મોકલો</button>
+        <button class="btn pdf" id="sharePdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg>PDF મોકલો (ક્લિક થતી લિંક સાથે)</button>
+        <div class="row2">
+          <button class="btn" id="dlImg" type="button">ફોટા ડાઉનલોડ</button>
+          <button class="btn" id="dlPdf" type="button">PDF ડાઉનલોડ</button>
+        </div>
+        <button class="btn" id="copyMsg" type="button">મેસેજ કૉપી કરો</button>
+        <button class="btn" id="again" type="button">બીજા મહેમાન માટે બનાવો</button>
+      </div>
+      <p class="note">WhatsApp પર ફોટા સાથે મેસેજ પણ જાય છે, જેમાં વેબસાઈટની લિંક હોય છે. PDFમાં “ડિજિટલ વેડિંગ જર્ની જુઓ” બટન દબાવતાં સીધી વેબસાઈટ ખુલે છે.</p>
+    </div>
+  </section>
+
+  <section class="recent" id="recent" hidden>
+    <h3>તાજેતરમાં બનાવેલી કંકોત્રી</h3>
+    <ul id="recentList"></ul>
+  </section>
+  <a class="site" href="index.html">← મુખ્ય વેબસાઈટ પર જાઓ</a>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="dk-assets/jspdf.umd.min.js" defer></script>
+<script src="dk-assets/kankotri.js" defer></script>
+</body>
+</html>
