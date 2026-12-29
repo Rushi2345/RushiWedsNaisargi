@@ -48,7 +48,7 @@ label.l{display:block;font-family:"GBaloo";font-weight:700;color:var(--maroon);f
 .go small{font:600 .8rem "GSans";letter-spacing:.06em}
 .go[disabled]{opacity:.6}
 .res h2{margin:0 0 4px;font-family:"GBaloo";font-weight:800;color:var(--maroon);font-size:1.35rem;text-align:center}
-.res .sub{margin:0 0 12px;text-align:center;color:var(--muted);font-size:.92rem}
+.res .sub0{margin:0 0 12px;text-align:center;color:var(--muted);font-size:.92rem}
 .pages{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
 .pages figure{margin:0;scroll-snap-align:center;display:grid;gap:6px}
 .pages img{width:100%;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 24px -14px rgba(0,0,0,.5);background:#fff}
@@ -68,8 +68,25 @@ label.l{display:block;font-family:"GBaloo";font-weight:700;color:var(--maroon);f
 .busy{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--maroon);font:700 1rem "GBaloo";padding:16px}
 .busy i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--maroon);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+.step{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font:800 1.08rem "GBaloo";color:var(--maroon)}
+.step:first-child{margin-top:0}
+.step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#FFF3D6;font-size:.95rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.three{grid-template-columns:repeat(4,1fr);margin-bottom:10px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label{display:grid;place-items:center;padding:12px 6px;border:1.5px solid var(--line);border-radius:12px;font:700 1.05rem "GBaloo";color:var(--muted);cursor:pointer;background:#fff;text-align:center}
+.opts input:checked+label{border-color:var(--maroon);background:var(--maroon);color:#FFF3D6}
+.opts input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.sub{margin-top:10px;padding:12px;border-radius:14px;background:#FFF6E4;border:1px dashed var(--gold)}
+.prev{margin:8px 2px 0;font:700 1rem "GBaloo";color:var(--gold)}
+.grp{margin:10px 0 0;font:800 1rem "GBaloo";color:var(--maroon)}
+.btn small{font:500 .78rem "GSans"}
+.btn.wa2{background:#fff;border-color:#1F8F4E;color:#1F8F4E}
+.warnbox{background:#FFF1E8;border:1px solid #E0A070;border-radius:10px;padding:10px;color:#8A3B12}
+.pages figure .dl{justify-self:center;font:700 .85rem "GBaloo";color:var(--maroon);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 a.site{color:var(--gold2);text-align:center;font-size:.9rem}
 </style>
+<script>if(/\/kankotri\/$/.test(location.pathname))location.replace(location.pathname.replace(/\/$/,"")+".html")</script>
 </head>
 <body>
 <main class="wrap">
@@ -80,25 +97,42 @@ a.site{color:var(--gold2);text-align:center;font-size:.9rem}
   </header>
 
   <section class="panel" aria-label="Make invitation">
-    <form id="f" autocomplete="off">
-      <label class="l" for="gName">મહેમાનનું નામ (ગુજરાતીમાં)</label>
-      <input class="inp" id="gName" name="gName" lang="gu" inputmode="text" placeholder="દા.ત. શ્રી રમેશભાઈ પટેલ" maxlength="60" required>
-      <div class="chips" aria-label="Quick add">
-        <button type="button" data-pre="શ્રી ">શ્રી</button>
-        <button type="button" data-pre="અ. સૌ. ">અ. સૌ.</button>
-        <button type="button" data-pre="ચિ. ">ચિ.</button>
-        <button type="button" data-suf=" પરિવાર">… પરિવાર</button>
-        <button type="button" data-suf=" પટેલ">… પટેલ</button>
+    <form id="f" autocomplete="off" novalidate>
+      <p class="step"><b>૧</b> મહેમાનનું નામ</p>
+      <div class="opts three" role="radiogroup" aria-label="Title">
+        <input type="radio" name="pre" id="p1" value="શ્રી" checked><label for="p1">શ્રી</label>
+        <input type="radio" name="pre" id="p2" value="ચિ."><label for="p2">ચિ.</label>
+        <input type="radio" name="pre" id="p3" value="અ. સૌ."><label for="p3">અ. સૌ.</label>
+        <input type="radio" name="pre" id="p4" value=""><label for="p4">કંઈ નહીં</label>
       </div>
+      <input class="inp" id="gName" name="gName" lang="gu" inputmode="text" placeholder="નામ લખો, દા.ત. રમેશભાઈ મણિલાલ પટેલ" maxlength="60" required>
+      <p class="prev" id="prev" aria-live="polite"></p>
       <p class="warn" id="warn" hidden>નામ ગુજરાતીમાં લખવા વિનંતી. (Please type the name in Gujarati.)</p>
 
-      <div class="mode" role="radiogroup" aria-label="Invite">
-        <input type="radio" name="mode" id="mFam" value="fam" checked><label for="mFam">સહકુટુંબ</label>
-        <input type="radio" name="mode" id="mOne" value="one"><label for="mOne">વ્યક્તિ</label>
+      <p class="step"><b>૨</b> કંકોત્રીમાં સહકુટુંબ / વ્યક્તિ લખવું છે?</p>
+      <div class="opts" role="radiogroup" aria-label="Sahkutumb or vyakti in invitation">
+        <input type="radio" name="invOn" id="i1" value="yes" checked><label for="i1">હા</label>
+        <input type="radio" name="invOn" id="i0" value="no"><label for="i0">ના</label>
       </div>
-      <div class="cnt" id="cntRow" hidden>
-        <label for="cnt">કેટલી વ્યક્તિ?</label>
-        <input id="cnt" type="number" min="1" max="20" value="1" inputmode="numeric">
+      <div class="sub" id="invBox">
+        <div class="opts" role="radiogroup" aria-label="Invitation type">
+          <input type="radio" name="invMode" id="im1" value="fam" checked><label for="im1">સહકુટુંબ</label>
+          <input type="radio" name="invMode" id="im2" value="one"><label for="im2">વ્યક્તિ</label>
+        </div>
+        <div class="cnt" id="invCntRow" hidden><label for="invCnt">કેટલી વ્યક્તિ? (ખાલી રાખી શકો)</label><input id="invCnt" type="number" min="1" max="50" inputmode="numeric" placeholder="–"></div>
+      </div>
+
+      <p class="step"><b>૩</b> જાન પ્રસ્થાનમાં આમંત્રણ આપવું છે?</p>
+      <div class="opts" role="radiogroup" aria-label="Jaan invitation">
+        <input type="radio" name="jaanOn" id="j1" value="yes"><label for="j1">હા</label>
+        <input type="radio" name="jaanOn" id="j0" value="no" checked><label for="j0">ના</label>
+      </div>
+      <div class="sub" id="jaanBox" hidden>
+        <div class="opts" role="radiogroup" aria-label="Jaan type">
+          <input type="radio" name="jaanMode" id="jm1" value="fam" checked><label for="jm1">સહકુટુંબ</label>
+          <input type="radio" name="jaanMode" id="jm2" value="one"><label for="jm2">વ્યક્તિ</label>
+        </div>
+        <div class="cnt" id="jaanCntRow" hidden><label for="jaanCnt">કેટલી વ્યક્તિ? (ખાલી રાખી શકો)</label><input id="jaanCnt" type="number" min="1" max="50" inputmode="numeric" placeholder="–"></div>
       </div>
 
       <button class="go" id="goBtn" type="submit">ડિજિટલ કંકોત્રી બનાવો <small>Make Digital Invitation</small></button>
@@ -109,19 +143,25 @@ a.site{color:var(--gold2);text-align:center;font-size:.9rem}
     <div class="busy" id="busy"><i></i>કંકોત્રી બની રહી છે…</div>
     <div id="out" hidden>
       <h2 id="resTitle"></h2>
-      <p class="sub">ચાર પાનાંની કંકોત્રી તૈયાર છે. બાજુમાં સ્વાઇપ કરીને જુઓ.</p>
+      <p class="sub0">ચાર પાનાંની કંકોત્રી તૈયાર છે. બાજુમાં સ્વાઇપ કરીને જુઓ.</p>
       <div class="pages" id="pages"></div>
       <div class="acts">
-        <button class="btn wa" id="shareImg" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>WhatsApp પર ફોટા મોકલો</button>
-        <button class="btn pdf" id="sharePdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg>PDF મોકલો (ક્લિક થતી લિંક સાથે)</button>
+        <p class="grp">⬇ ડાઉનલોડ કરો</p>
         <div class="row2">
-          <button class="btn" id="dlImg" type="button">ફોટા ડાઉનલોડ</button>
+          <button class="btn" id="dlImg" type="button">ફોટા ડાઉનલોડ (૪)</button>
           <button class="btn" id="dlPdf" type="button">PDF ડાઉનલોડ</button>
         </div>
-        <button class="btn" id="copyMsg" type="button">મેસેજ કૉપી કરો</button>
-        <button class="btn" id="again" type="button">બીજા મહેમાન માટે બનાવો</button>
+        <p class="grp">➜ WhatsApp પર મોકલો</p>
+        <button class="btn wa" id="shareImg" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg> ફોટા શેર કરો</button>
+        <button class="btn pdf" id="sharePdf" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg> PDF શેર કરો <small>(ક્લિક થતા બટન સાથે)</small></button>
+        <a class="btn wa2" id="waText" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg> ફક્ત મેસેજ + વેબસાઈટ લિંક મોકલો</a>
+        <div class="row2">
+          <button class="btn" id="copyMsg" type="button">મેસેજ કૉપી કરો</button>
+          <button class="btn" id="again" type="button">બીજા મહેમાન</button>
+        </div>
       </div>
-      <p class="note">WhatsApp પર ફોટા સાથે મેસેજ પણ જાય છે, જેમાં વેબસાઈટની લિંક હોય છે. PDFમાં “ડિજિટલ વેડિંગ જર્ની જુઓ” બટન દબાવતાં સીધી વેબસાઈટ ખુલે છે.</p>
+      <p class="note" id="shareNote">“ફોટા શેર કરો” દબાવતાં ફોનનું Share મેનુ ખુલશે: તેમાં WhatsApp અને મહેમાન પસંદ કરો. મેસેજમાં વેબસાઈટની લિંક પણ જશે. PDFમાં “અહીં ક્લિક કરો” બટન દબાવતાં સીધી વેબસાઈટ ખુલે છે.</p>
+      <p class="note warnbox" id="inApp" hidden>આ પેજ WhatsApp/Instagramના અંદરના બ્રાઉઝરમાં ખુલ્યું છે, ત્યાં શેર/ડાઉનલોડ કામ ન કરે. ઉપર ⋮ મેનુમાંથી “Open in Chrome” (iPhoneમાં Safari) પસંદ કરો.</p>
     </div>
   </section>
 

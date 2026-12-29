@@ -12,7 +12,7 @@
     complete=localStorage.getItem('rn-complete')==='1';
     replay=sessionStorage.getItem('rn-replay')==='1'; sessionStorage.removeItem('rn-replay');
     const thisVisit=sessionStorage.getItem('rn-opened')==='1';
-    opened=!replay&&(thisVisit||complete);
+    opened=!replay&&thisVisit;          /* the opening plays on every new visit; only moving between pages in the same visit skips it */
     returning=isHome&&opened&&!thisVisit;
     if(opened) sessionStorage.setItem('rn-opened','1');
   }catch(e){}
